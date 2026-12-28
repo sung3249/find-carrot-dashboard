@@ -1,0 +1,946 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>후추캐럿 · 리셀 현황판</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E%F0%9F%A5%95%3C/text%3E%3C/svg%3E">
+<style>
+  :root {
+    --ground: #F6F7F9;
+    --card: #FFFFFF;
+    --fill: #F3F4F6;
+    --text: #111214;
+    --quiet: #5F656E;
+    --faint: #8A9099;
+    --key: #111214;
+    --on-key: #FFFFFF;
+    --green: #0B7A43;
+    --green-bg: #E6F4EC;
+    --amber: #A15C00;
+    --amber-bg: #FEF3DF;
+    --red: #C02626;
+    --red-bg: #FDECEC;
+    --blue: #1D4ED8;
+    --blue-bg: #E8F0FE;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --ground: #101114;
+      --card: #1B1D22;
+      --fill: rgba(255,255,255,0.07);
+      --text: #F4F5F7;
+      --quiet: #B0B5C0;
+      --faint: #7E8490;
+      --key: #F4F5F7;
+      --on-key: #111214;
+      --green: #5CD692;
+      --green-bg: rgba(92,214,146,0.14);
+      --amber: #F5B951;
+      --amber-bg: rgba(245,185,81,0.14);
+      --red: #F87171;
+      --red-bg: rgba(248,113,113,0.14);
+      --blue: #7AA7FF;
+      --blue-bg: rgba(122,167,255,0.14);
+    }
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0;
+    background: var(--ground); color: var(--text);
+    font-family: Pretendard, system-ui, -apple-system, sans-serif;
+    font-variant-numeric: tabular-nums;
+    word-break: keep-all; overflow-wrap: break-word;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .wrap { max-width: 960px; margin: 0 auto; padding: 16px 16px calc(32px + env(safe-area-inset-bottom)); }
+  .topbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+  .brand h1 { margin: 0; font-size: 20px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.2; text-wrap: balance; }
+  .updated { font-size: 12px; color: var(--quiet); margin-top: 2px; }
+  .icon-btn {
+    appearance: none; border: 0; background: var(--card); color: var(--text);
+    min-width: 44px; height: 44px; padding: 0 12px; border-radius: 999px;
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    font: inherit; font-size: 13px; font-weight: 600; cursor: pointer;
+    transition: transform 120ms ease-out;
+  }
+  .icon-btn:active { transform: scale(0.96); }
+  .glyph { width: 18px; height: 18px; flex: 0 0 auto; }
+
+  .hero {
+    background: #14181F radial-gradient(120% 140% at 12% 0%, #2B3A4D 0%, #14181F 58%), linear-gradient(135deg, #14181F, #241A12);
+    color: #FFFFFF; border-radius: 20px; padding: 20px; margin-bottom: 14px; overflow: hidden;
+  }
+  .hero-top { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  .hero-label { font-size: 12px; color: rgba(255,255,255,0.78); margin-bottom: 4px; }
+  .hero-big { font-size: 34px; font-weight: 700; line-height: 1.1; letter-spacing: -0.02em; }
+  .hero-big span { font-size: 18px; font-weight: 500; color: rgba(255,255,255,0.75); margin-left: 3px; }
+  .hero-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-top: 16px; }
+  .hstat {
+    appearance: none; border: 0; text-align: left; color: #FFFFFF; font: inherit;
+    background: rgba(255,255,255,0.12); border-radius: 12px; padding: 10px;
+    cursor: pointer; transition: transform 120ms ease-out, background 120ms ease-out;
+  }
+  .hstat:active { transform: scale(0.96); }
+  .hstat.active { background: rgba(255,255,255,0.28); box-shadow: inset 0 0 0 1.5px rgba(255,255,255,0.75); }
+  .hstat-k { font-size: 11px; color: rgba(255,255,255,0.78); }
+  .hstat-v { font-size: 19px; font-weight: 700; margin-top: 2px; }
+  .hero-main-btn {
+    appearance: none; border: 0; background: transparent; color: inherit; font: inherit;
+    text-align: left; padding: 0; cursor: pointer;
+  }
+  .hero-main-btn:active { opacity: 0.85; }
+  .hero-sub { font-size: 12px; color: rgba(255,255,255,0.82); margin-top: 4px; }
+
+  .seg-tabs { display: grid; grid-template-columns: 1fr 1fr; background: var(--card); border-radius: 14px; padding: 4px; gap: 4px; margin-bottom: 14px; }
+  .seg-tab {
+    appearance: none; border: 0; background: transparent; color: var(--quiet);
+    min-height: 44px; border-radius: 10px; font: inherit; font-size: 14px; font-weight: 600;
+    cursor: pointer; transition: transform 120ms ease-out;
+  }
+  .seg-tab.active { background: var(--key); color: var(--on-key); }
+  .seg-tab:active { transform: scale(0.98); }
+
+  .filters { display: flex; flex-direction: column; gap: 8px; margin-bottom: 14px; min-width: 0; }
+  .chip-row { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: none; min-width: 0; }
+  .chip-row::-webkit-scrollbar { display: none; }
+  .chip {
+    appearance: none; border: 0; background: var(--card); color: var(--text);
+    min-height: 40px; padding: 0 13px; border-radius: 999px;
+    font: inherit; font-size: 13px; font-weight: 600; white-space: nowrap;
+    cursor: pointer; display: inline-flex; align-items: center; gap: 5px;
+    transition: transform 120ms ease-out;
+  }
+  .chip.active { background: var(--key); color: var(--on-key); }
+  .chip:active { transform: scale(0.96); }
+
+  .grid { display: grid; grid-template-columns: 1fr; gap: 10px; }
+  @media (min-width: 720px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+  .item {
+    background: var(--card); border-radius: 20px; padding: 16px;
+    display: flex; flex-direction: column; gap: 10px; cursor: pointer;
+    transition: transform 120ms ease-out;
+  }
+  .item:active { transform: scale(0.985); }
+  .item-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+  .badges { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
+  .badge { font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 999px; line-height: 1.3; }
+  .b-s { background: var(--green-bg); color: var(--green); }
+  .b-a { background: var(--blue-bg); color: var(--blue); }
+  .b-watch { background: var(--fill); color: var(--quiet); }
+  .b-direct { background: var(--green-bg); color: var(--green); }
+  .b-buyable { background: var(--blue-bg); color: var(--blue); }
+  .b-onlybuy { background: var(--amber-bg); color: var(--amber); }
+  .b-nobuy { background: var(--fill); color: var(--faint); }
+  .b-res { background: var(--amber-bg); color: var(--amber); }
+  .b-done { background: var(--red-bg); color: var(--red); }
+  .b-on { background: var(--fill); color: var(--text); }
+  .b-pro { background: var(--red-bg); color: var(--red); }
+  .b-new { background: #111214; color: #FFFFFF; }
+  @media (prefers-color-scheme: dark) { .b-new { background: #FFFFFF; color: #111214; } }
+
+  .item-title { margin: 4px 0 0; font-size: 15px; font-weight: 700; line-height: 1.35; letter-spacing: -0.01em; }
+  .item-meta { font-size: 12px; color: var(--quiet); display: flex; flex-wrap: wrap; gap: 4px 10px; }
+  .item-nums { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; background: var(--fill); border-radius: 12px; padding: 10px; }
+  .num-k { font-size: 11px; color: var(--quiet); }
+  .num-v { font-size: 14px; font-weight: 700; margin-top: 2px; }
+  .num-v.pos { color: var(--green); }
+  .item-foot { display: flex; align-items: center; justify-content: space-between; font-size: 12px; color: var(--quiet); }
+  .fav-btn {
+    appearance: none; border: 0; background: var(--fill); color: var(--text);
+    width: 40px; height: 40px; border-radius: 12px; flex: 0 0 40px;
+    display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
+  }
+  .fav-btn.on { color: var(--red); background: var(--red-bg); }
+
+  .card { background: var(--card); border-radius: 20px; padding: 18px; margin-bottom: 12px; }
+  .card h2 { margin: 0 0 12px; font-size: 16px; font-weight: 700; }
+  .field-grid { display: grid; grid-template-columns: 1fr; gap: 10px; }
+  @media (min-width: 600px) { .field-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  label.field { display: flex; flex-direction: column; gap: 6px; font-size: 12px; font-weight: 600; color: var(--quiet); }
+  input[type="number"], input[type="text"] {
+    appearance: none; border: 0; background: var(--fill); color: var(--text);
+    min-height: 46px; border-radius: 12px; padding: 0 14px; font: inherit; font-size: 15px; font-weight: 600; width: 100%; outline: none;
+  }
+  input:focus { box-shadow: 0 0 0 2px var(--key); }
+  .calc-result { background: var(--fill); border-radius: 16px; padding: 16px; margin-top: 14px; }
+  .calc-big { font-size: 28px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.15; }
+  .calc-rows { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 12px; }
+  .calc-cell-k { font-size: 11px; color: var(--quiet); }
+  .calc-cell-v { font-size: 15px; font-weight: 700; margin-top: 2px; }
+  .cat-bar { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+
+  .btn {
+    appearance: none; border: 0; background: var(--fill); color: var(--text);
+    min-height: 46px; padding: 0 14px; border-radius: 12px; font: inherit; font-size: 14px; font-weight: 600;
+    cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; gap: 6px; flex: 1;
+    transition: transform 120ms ease-out;
+  }
+  .btn-primary { background: var(--key); color: var(--on-key); }
+  .btn:active { transform: scale(0.97); }
+
+  .sheet-backdrop {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.48);
+    display: none; align-items: flex-end; justify-content: center; z-index: 100;
+    padding: 16px 12px calc(12px + env(safe-area-inset-bottom));
+  }
+  .sheet-backdrop.open { display: flex; }
+  .sheet {
+    background: var(--card); border-radius: 22px; padding: 20px; width: 100%; max-width: 560px;
+    max-height: 86vh; overflow-y: auto; box-shadow: 0 8px 28px rgba(0,0,0,0.22);
+  }
+  .sheet-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+  .sheet-head h3 { margin: 0; font-size: 17px; font-weight: 700; line-height: 1.35; }
+  .d-section { background: var(--fill); border-radius: 14px; padding: 13px 14px; margin-bottom: 10px; }
+  .d-gallery-wrap { position: relative; margin-bottom: 10px; }
+  .d-gallery {
+    display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px;
+    scroll-snap-type: x mandatory; scrollbar-width: none;
+    overscroll-behavior-x: contain; touch-action: pan-x;
+    -webkit-overflow-scrolling: touch;
+  }
+  .d-gallery::-webkit-scrollbar { display: none; }
+  .d-gallery img {
+    width: 190px; height: 190px; object-fit: cover; border-radius: 14px; flex: 0 0 190px;
+    background: var(--fill); scroll-snap-align: start; cursor: zoom-in;
+  }
+  .d-gallery-nav {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    margin-top: 2px;
+  }
+  .g-btn {
+    appearance: none; border: 0; background: var(--fill); color: var(--text);
+    min-height: 36px; padding: 0 12px; border-radius: 10px; font: inherit; font-size: 12px; font-weight: 600;
+    cursor: pointer;
+  }
+  .g-btn:active { transform: scale(0.95); }
+  .g-count { font-size: 12px; font-weight: 600; color: var(--quiet); }
+  .lightbox {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.94); z-index: 200;
+    display: none; flex-direction: column; align-items: center; justify-content: center;
+    padding: 16px 12px calc(16px + env(safe-area-inset-bottom));
+    overscroll-behavior: contain;
+  }
+  .lightbox.open { display: flex; }
+  .lightbox-img-wrap {
+    flex: 1; width: 100%; display: flex; align-items: center; justify-content: center;
+    overflow: auto; touch-action: pinch-zoom pan-x pan-y;
+  }
+  .lightbox img {
+    max-width: 100%; max-height: 78vh; object-fit: contain; border-radius: 8px;
+  }
+  .lightbox-bar {
+    width: 100%; max-width: 480px; display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    margin-top: 12px; color: #FFFFFF;
+  }
+  .lb-btn {
+    appearance: none; border: 0; background: rgba(255,255,255,0.16); color: #FFFFFF;
+    min-height: 44px; padding: 0 16px; border-radius: 12px; font: inherit; font-size: 14px; font-weight: 600;
+    cursor: pointer;
+  }
+  .lb-btn:active { transform: scale(0.95); }
+  .lb-count { font-size: 13px; font-weight: 600; color: rgba(255,255,255,0.88); }
+  .d-no-photo {
+    background: var(--fill); color: var(--faint); font-size: 12px;
+    border-radius: 12px; padding: 10px 12px; margin-bottom: 10px; text-align: center;
+  }
+  .d-section-title { font-size: 12px; font-weight: 700; color: var(--quiet); margin-bottom: 8px; }
+  .d-kv { display: flex; justify-content: space-between; gap: 12px; font-size: 13px; padding: 4px 0; }
+  .d-kv .k { color: var(--quiet); flex: 0 0 auto; }
+  .d-kv .v { font-weight: 600; text-align: right; }
+  .d-text { font-size: 13px; line-height: 1.5; color: var(--text); }
+  .d-actions { display: flex; gap: 8px; margin-top: 14px; }
+
+  .district-grid { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 16px; }
+  .dchip {
+    appearance: none; border: 0; background: var(--fill); color: var(--text);
+    min-height: 44px; padding: 0 14px; border-radius: 12px; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer;
+  }
+  .dchip.active { background: var(--key); color: var(--on-key); }
+  .empty { background: var(--card); border-radius: 20px; padding: 28px 16px; text-align: center; color: var(--quiet); font-size: 14px; }
+  .hidden { display: none !important; }
+  .footer-note { text-align: center; font-size: 12px; color: var(--faint); margin-top: 16px; line-height: 1.5; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="topbar">
+    <div class="brand">
+      <div>
+        <h1>리셀 현황판 &amp; 수익 계산기</h1>
+        <div class="updated" id="updatedText">2026-12-25 22:00 스캔 기준</div>
+      </div>
+    </div>
+    <button class="icon-btn" id="openRegionBtn" type="button" aria-label="직거래 동네 설정">
+      <svg class="glyph" aria-hidden="true"><use href="#glyph-map-pin"></use></svg>
+      <span>동네 설정</span>
+    </button>
+  </header>
+
+  <section class="hero" aria-label="요약 현황">
+    <div class="hero-top">
+      <button class="hero-main-btn" id="heroMainFilter" type="button" aria-label="판매중 S·A 전체 보기">
+        <div class="hero-label">판매중 S·A (직거래 + 바로 구매)</div>
+        <div class="hero-big" id="heroTotalSA">0<span>건</span></div>
+        <div class="hero-sub" id="heroBreakdown">직거래 0 · 바로 구매 0</div>
+      </button>
+      <div style="text-align:right">
+        <div class="hero-label">예상 순이익 합</div>
+        <div style="font-size:20px;font-weight:700" id="heroTotalProfit">0원</div>
+      </div>
+    </div>
+    <div class="hero-stats">
+      <button class="hstat" type="button" data-hero-filter="Ongoing"><div class="hstat-k">판매중</div><div class="hstat-v" id="stOngoing">0</div></button>
+      <button class="hstat" type="button" data-hero-filter="Reserved"><div class="hstat-k">예약중</div><div class="hstat-v" id="stReserved">0</div></button>
+      <button class="hstat" type="button" data-hero-filter="Closed"><div class="hstat-k">거래완료</div><div class="hstat-v" id="stClosed">0</div></button>
+      <button class="hstat" type="button" data-hero-filter="S"><div class="hstat-k">판매중 S</div><div class="hstat-v" id="stS">0</div></button>
+    </div>
+  </section>
+
+  <nav class="seg-tabs" role="tablist">
+    <button class="seg-tab active" data-tab="board" type="button">현황판</button>
+    <button class="seg-tab" data-tab="calc" type="button">수익 계산기</button>
+  </nav>
+
+  <main id="tabBoard">
+    <div class="filters">
+      <div class="chip-row" aria-label="위치 필터">
+        <button class="chip active" data-loc="all" type="button">전체 지역</button>
+        <button class="chip" data-loc="direct" type="button">직거래 가능 (신림·삼성)</button>
+        <button class="chip" data-loc="buyable" type="button">바로구매 가능</button>
+        <button class="chip" data-loc="unverified" type="button">바로구매 미확인</button>
+        <button class="chip" data-loc="nobuy" type="button">타지역·직거래만</button>
+        <button class="chip" data-loc="fav" type="button">찜한 매물</button>
+      </div>
+      <div class="chip-row" aria-label="상태 필터">
+        <button class="chip active" data-status="all" type="button">상태 전체</button>
+        <button class="chip" data-status="Ongoing" type="button">판매중</button>
+        <button class="chip" data-status="Reserved" type="button">예약중</button>
+        <button class="chip" data-status="Closed" type="button">거래완료</button>
+      </div>
+      <div class="chip-row" aria-label="등급 필터">
+        <button class="chip active" data-grade="all" type="button">등급 전체</button>
+        <button class="chip" data-grade="SA" type="button">S·A</button>
+        <button class="chip" data-grade="S" type="button">S등급</button>
+        <button class="chip" data-grade="A" type="button">A등급</button>
+        <button class="chip" data-grade="watch" type="button">주시·기타</button>
+      </div>
+      <div class="chip-row" id="catRow" aria-label="품목별 필터"></div>
+    </div>
+
+    <div class="grid" id="itemList"></div>
+    <div class="empty hidden" id="emptyState">조건에 맞는 매물이 없어요. 필터를 조금 풀어 보세요!</div>
+  </main>
+
+  <main id="tabCalc" class="hidden">
+    <div class="card">
+      <h2>수익·등급 자동 계산기</h2>
+      <div class="field-grid">
+        <label class="field">품목 / 메모 (선택)<input type="text" id="cName" placeholder="예: 포칼 Shape 50"></label>
+        <label class="field">매입가 (원)<input type="number" id="cBuy" value="300000" step="1000" inputmode="numeric"></label>
+        <label class="field">최소 예상 판매가 (원)<input type="number" id="cSell" value="430000" step="1000" inputmode="numeric"></label>
+        <label class="field">플랫폼 수수료 (%)<input type="number" id="cFee" value="3.5" step="0.1" inputmode="decimal"></label>
+        <label class="field">택배·교통·포장비 (원)<input type="number" id="cExtra" value="5000" step="500" inputmode="numeric"></label>
+      </div>
+      <div class="calc-result">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+          <span class="badge b-s" id="cGrade">S등급</span>
+          <span style="font-size:12px;color:var(--quiet)" id="cHint">순이익 5만 원↑ &amp; 수익률 25%↑</span>
+        </div>
+        <div class="calc-big" id="cProfit" style="margin-top:8px;">+109,950원</div>
+        <div class="calc-rows">
+          <div><div class="calc-cell-k">예상 수익률</div><div class="calc-cell-v" id="cRoi">36.7%</div></div>
+          <div><div class="calc-cell-k">총 부대비용</div><div class="calc-cell-v" id="cCost">20,050원</div></div>
+          <div><div class="calc-cell-k">S등급 매입 상한</div><div class="calc-cell-v" id="cCapS">-</div></div>
+          <div><div class="calc-cell-k">A등급 매입 상한</div><div class="calc-cell-v" id="cCapA">-</div></div>
+        </div>
+      </div>
+      <div class="cat-bar">
+        <button class="chip" type="button" data-delta="-10000">매입 −1만</button>
+        <button class="chip" type="button" data-delta="10000">매입 +1만</button>
+        <button class="chip" type="button" data-sell-delta="-20000">판매 −2만</button>
+        <button class="chip" type="button" data-sell-delta="20000">판매 +2만</button>
+      </div>
+    </div>
+    <div class="card">
+      <h2>등급 기준</h2>
+      <div style="display:flex;flex-direction:column;gap:6px;font-size:13px;">
+        <div><span class="badge b-s">S</span> 예상 순이익 <strong>5만 원 이상</strong> AND 수익률 <strong>25% 이상</strong></div>
+        <div><span class="badge b-a">A</span> 예상 순이익 <strong>3만 원 이상</strong> AND 수익률 <strong>20% 이상</strong></div>
+        <div style="color:var(--quiet);font-size:12px;margin-top:4px;line-height:1.5;">전문 업자(같은 종류 3개↑ 판매)거나 비슷한 가격 매물이 이미 많으면 한 단계 내려서 봐요. 레고·신발(구두 포함)은 S등급만 알려 드리고, <strong>실제 팔린 기록이 0건인 추정 매물은 S에서 빼고 최대 A까지만 표시해요.</strong></div>
+      </div>
+    </div>
+  </main>
+
+  <div class="footer-note">카드를 탭하면 가격 계산 이유·업자 여부·비슷한 매물 현황이 열려요 · 07·10·15·20·22시 자동 반영</div>
+</div>
+
+<!-- Detail Modal -->
+<div class="sheet-backdrop" id="detailSheet">
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="detailTitle">
+    <div class="sheet-head">
+      <div style="min-width:0">
+        <div class="badges" id="detailBadges" style="margin-bottom:6px"></div>
+        <h3 id="detailTitle"></h3>
+      </div>
+      <button class="icon-btn" id="closeDetailBtn" type="button" aria-label="닫기" style="background:var(--fill)">
+        <svg class="glyph" aria-hidden="true"><use href="#glyph-x"></use></svg>
+      </button>
+    </div>
+    <div id="detailBody"></div>
+    <div class="d-actions" id="detailActions">
+      <a class="btn static-dlink" data-link-tag="R-98" href="https://www.daangn.com/kr/buy-sell/ymj2wpbsr3ez/" style="display:none">당근 열기</a>
+      <a class="btn static-dlink" data-link-tag="R-104" href="https://www.daangn.com/kr/buy-sell/2xka52ombsum/" style="display:none">당근 열기</a>
+      <a class="btn static-dlink" data-link-tag="R-75" href="https://www.daangn.com/kr/buy-sell/a22921m1gcwg/" style="display:none">당근 열기</a>
+      <a class="btn static-dlink" data-link-tag="R-103" href="https://www.daangn.com/kr/buy-sell/4f94huncdh6a/" style="display:none">당근 열기</a>
+      <a class="btn static-dlink" data-link-tag="R-99" href="https://www.daangn.com/kr/buy-sell/43fiaqwbcamb/" style="display:none">당근 열기</a>
+      <a class="btn static-dlink" data-link-tag="R-102" href="https://www.daangn.com/kr/buy-sell/d3ryqu75apbw/" style="display:none">당근 열기</a>
+      <a class="btn static-dlink" data-link-tag="R-90" href="https://www.daangn.com/kr/buy-sell/hezr81oe75km/" style="display:none">당근 열기</a>
+      <a class="btn static-dlink" data-link-tag="R-33" href="https://www.daangn.com/kr/buy-sell/zxy5a58xypkh/" style="display:none">당근 열기</a>
+      <a class="btn static-dlink" data-link-tag="R-93" href="https://www.daangn.com/kr/buy-sell/kmvra462oqkr/" style="display:none">당근 열기</a>
+      <a class="btn static-dlink" data-link-tag="R-100" href="https://www.daangn.com/kr/buy-sell/5j1i6hh5cnoi/" style="display:none">당근 열기</a>
+      <a class="btn static-dlink" data-link-tag="R-101" href="https://www.daangn.com/kr/buy-sell/uhsiand3ord8/" style="display:none">당근 열기</a>
+      <a class="btn static-dlink" data-link-tag="R-95" href="https://www.daangn.com/kr/buy-sell/pvf5412j5j7f/" style="display:none">당근 열기</a>
+      <a class="btn static-dlink" data-link-tag="R-92" href="https://www.daangn.com/kr/buy-sell/cek32t6vr9ri/" style="display:none">당근 열기</a>
+      <a class="btn static-dlink" data-link-tag="R-94" href="https://www.daangn.com/kr/buy-sell/fd8sczj6ji5j/" style="display:none">당근 열기</a>
+      <a class="btn static-dlink" data-link-tag="R-41" href="https://www.daangn.com/kr/buy-sell/wpobg4dji969/" style="display:none">당근 열기</a>
+      <a class="btn static-dlink" data-link-tag="R-66" href="https://www.daangn.com/kr/buy-sell/ns591m2g3vvr/" style="display:none">당근 열기</a>
+      <a class="btn static-dlink" data-link-tag="R-83" href="https://www.daangn.com/kr/buy-sell/i7ogxwmc1r5a/" style="display:none">당근 열기</a>
+      <a class="btn static-dlink" data-link-tag="R-96" href="https://www.daangn.com/kr/buy-sell/1rbydxg8yufo/" style="display:none">당근 열기</a>
+      <a class="btn static-dlink" data-link-tag="R-43" href="https://www.daangn.com/kr/buy-sell/dy5sm8aakzch/" style="display:none">당근 열기</a>
+      <a class="btn static-dlink" data-link-tag="R-25" href="https://www.daangn.com/kr/buy-sell/t6k7b68eypxk/" style="display:none">당근 열기</a>
+      <a class="btn static-dlink" data-link-tag="R-64" href="https://www.daangn.com/kr/buy-sell/him1e4u89pw7/" style="display:none">당근 열기</a>
+      <a class="btn static-dlink" data-link-tag="R-67" href="https://www.daangn.com/kr/buy-sell/3snp86u2bxfj/" style="display:none">당근 열기</a>
+      <a class="btn static-dlink" data-link-tag="R-69" href="https://www.daangn.com/kr/buy-sell/vheke8kqqxih/" style="display:none">당근 열기</a>
+      <a class="btn static-dlink" data-link-tag="R-35" href="https://www.daangn.com/kr/buy-sell/aw35/" style="display:none">당근 열기</a>
+      <a class="btn static-dlink" data-link-tag="R-97" href="https://www.daangn.com/kr/buy-sell/umo84j82xb64/" style="display:none">당근 열기</a>
+      <a class="btn static-dlink" data-link-tag="R-105" href="https://www.daangn.com/kr/buy-sell/em5uwtgiuax3/" style="display:none">당근 열기</a>
+      <a class="btn static-dlink" data-link-tag="R-106" href="https://www.daangn.com/kr/buy-sell/6ous3t9s4ar3/" style="display:none">당근 열기</a>
+      <a class="btn static-dlink" data-link-tag="R-107" href="https://www.daangn.com/kr/buy-sell/q67pqmsa13xj/" style="display:none">당근 열기</a>
+      <a class="btn static-dlink" data-link-tag="R-108" href="https://www.daangn.com/kr/buy-sell/ya377yuzqj3r/" style="display:none">당근 열기</a>
+      <a class="btn static-dlink" data-link-tag="R-109" href="https://www.daangn.com/kr/buy-sell/4ehpjkjyzp4s/" style="display:none">당근 열기</a>
+      <a class="btn static-dlink" data-link-tag="R-110" href="https://www.daangn.com/kr/buy-sell/ngav72bgddiv/" style="display:none">당근 열기</a>
+      <a class="btn static-dlink" data-link-tag="R-111" href="https://www.daangn.com/kr/buy-sell/kph85cyhydd1/" style="display:none">당근 열기</a>
+      <a class="btn static-dlink" data-link-tag="R-112" href="https://www.daangn.com/kr/buy-sell/twg8p4xvk1tx/" style="display:none">당근 열기</a>
+      <a class="btn static-dlink" data-link-tag="R-113" href="https://www.daangn.com/kr/buy-sell/f7vvyupb4umw/" style="display:none">당근 열기</a>
+      <a class="btn static-dlink" data-link-tag="R-114" href="https://www.daangn.com/kr/buy-sell/mv48ow5xze9v/" style="display:none">당근 열기</a>
+      <a class="btn static-dlink" data-link-tag="R-115" href="https://www.daangn.com/kr/buy-sell/g14b21q1iwpp/" style="display:none">당근 열기</a>
+      <a class="btn static-dlink" data-link-tag="R-116" href="https://www.daangn.com/kr/buy-sell/6rrvjt2zo3m4/" style="display:none">당근 열기</a>
+      <a class="btn static-dlink" data-link-tag="R-117" href="https://www.daangn.com/kr/buy-sell/s9v7nuh61n9e/" style="display:none">당근 열기</a>
+      <a class="btn static-dlink" data-link-tag="R-118" href="https://www.daangn.com/kr/buy-sell/9aq8b78fkg1n/" style="display:none">당근 열기</a>
+      <a class="btn static-dlink" data-link-tag="R-119" href="https://www.daangn.com/kr/buy-sell/vhgub9ogjper/" style="display:none">당근 열기</a>
+      <a class="btn static-dlink" data-link-tag="R-120" href="https://www.daangn.com/kr/buy-sell/qar6nkkuzpjg/" style="display:none">당근 열기</a>
+      <a class="btn static-dlink" data-link-tag="R-121" href="https://www.daangn.com/kr/buy-sell/agtjq9yxtwcx/" style="display:none">당근 열기</a>
+      <a class="btn static-dlink" data-link-tag="R-122" href="https://www.daangn.com/kr/buy-sell/bndxjfjtpvgb/" style="display:none">당근 열기</a>
+      <a class="btn static-dlink" data-link-tag="R-123" href="https://www.daangn.com/kr/buy-sell/7y4cj73v63ka/" style="display:none">당근 열기</a>
+      <a class="btn static-dlink" data-link-tag="R-124" href="https://www.daangn.com/kr/buy-sell/ro1wxabp1zzr/" style="display:none">당근 열기</a>
+      <a class="btn static-dlink" data-link-tag="R-125" href="https://www.daangn.com/kr/buy-sell/zags6x9k4mvp/" style="display:none">당근 열기</a>
+      <a class="btn static-dlink" data-link-tag="R-126" href="https://www.daangn.com/kr/buy-sell/ywi9ydwrhgm8/" style="display:none">당근 열기</a>
+      <a class="btn static-dlink" data-link-tag="R-127" href="https://www.daangn.com/kr/buy-sell/gukiyk5rqrh1/" style="display:none">당근 열기</a>
+      <a class="btn static-dlink" data-link-tag="R-128" href="https://www.daangn.com/kr/buy-sell/os9ao79f955o/" style="display:none">당근 열기</a>
+      <a class="btn static-dlink" data-link-tag="R-129" href="https://www.daangn.com/kr/buy-sell/j8zmghcx4fyi/" style="display:none">당근 열기</a>
+      <a class="btn static-dlink" data-link-tag="R-130" href="https://www.daangn.com/kr/buy-sell/3fi333ow797u/" style="display:none">당근 열기</a>
+      <a class="btn static-dlink" data-link-tag="R-131" href="https://www.daangn.com/kr/buy-sell/puqfny59hzi1/" style="display:none">당근 열기</a>
+      <a class="btn static-dlink" data-link-tag="R-132" href="https://www.daangn.com/kr/buy-sell/1mbunxyef3fe/" style="display:none">당근 열기</a>
+      <a class="btn static-dlink" data-link-tag="R-133" href="https://www.daangn.com/kr/buy-sell/fx1nujckmnt6/" style="display:none">당근 열기</a>
+      <button class="btn btn-primary" id="detailCalcBtn" type="button">계산기에 넣기</button>
+    </div>
+    <div id="copyToast" style="display:none;text-align:center;font-size:12px;color:var(--green);margin-top:8px;font-weight:600;">링크를 복사했어요!</div>
+  </div>
+</div>
+
+<!-- Photo Zoom Lightbox -->
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="사진 확대 보기">
+  <div class="lightbox-img-wrap" id="lbWrap">
+    <img id="lbImg" src="" alt="확대 사진">
+  </div>
+  <div class="lightbox-bar">
+    <button class="lb-btn" id="lbPrev" type="button">‹ 이전</button>
+    <span class="lb-count" id="lbCount">1 / 1</span>
+    <button class="lb-btn" id="lbNext" type="button">다음 ›</button>
+    <button class="lb-btn" id="lbClose" type="button">닫기</button>
+  </div>
+</div>
+
+<!-- Region Settings Modal -->
+<div class="sheet-backdrop" id="regionSheet">
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+    <div class="sheet-head">
+      <h3 id="sheetTitle">직거래 가능 동네 설정</h3>
+      <button class="icon-btn" id="closeRegionBtn" type="button" aria-label="닫기" style="background:var(--fill)">
+        <svg class="glyph" aria-hidden="true"><use href="#glyph-x"></use></svg>
+      </button>
+    </div>
+    <div style="font-size:13px;color:var(--quiet);line-height:1.45;">
+      기본값은 집(<strong>관악구 신림동</strong>)과 회사(<strong>강남구 삼성동 · 봉은사로63길 23</strong> 인근)입니다. 선택한 지역은 <strong>직거래 가능</strong>, 나머지는 <strong>바로 구매만</strong>으로 표시돼요.
+    </div>
+    <div class="district-grid" id="districtGrid"></div>
+    <button class="btn btn-primary" id="saveRegionBtn" type="button" style="width:100%">저장</button>
+  </div>
+</div>
+
+<script src="data.js"></script>
+<script>
+const DEFAULT_SNAPSHOT = { updatedAt: "2026-12-25 22:00", note: "22:00 스캔 기준", items: [] };
+const ALL_ZONES = [
+  "관악구 (신림동 등)",
+  "강남구 삼성동 (봉은사로63길 23)",
+  "강남구 인근 (논현·역삼·청담·대치)",
+  "서초구", "동작구", "용산구", "마포구", "구로구", "금천구", "영등포구", "중구", "과천시", "광명시"
+];
+const DEFAULT_DIRECT_ZONES = [
+  "관악구 (신림동 등)",
+  "강남구 삼성동 (봉은사로63길 23)",
+  "강남구 인근 (논현·역삼·청담·대치)"
+];
+
+function matchZone(it, zones) {
+  const txt = `${it.district || ""} ${it.region || ""}`;
+  return zones.some(z => {
+    if (z.startsWith("관악구")) return txt.includes("관악구") || txt.includes("신림") || txt.includes("서원") || txt.includes("서림") || txt.includes("성현");
+    if (z.startsWith("강남구 삼성동")) return txt.includes("삼성동") || txt.includes("삼성1동") || txt.includes("삼성2동");
+    if (z.startsWith("강남구 인근")) return txt.includes("논현") || txt.includes("역삼") || txt.includes("청담") || txt.includes("대치") || txt.includes("선정릉");
+    return txt.includes(z);
+  });
+}
+
+function loadSnapshot() {
+  try {
+    const raw = localStorage.getItem("resell_snapshot");
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (parsed && Array.isArray(parsed.items)) return parsed;
+    }
+  } catch (e) {}
+  if (window.__RESELL_SNAPSHOT__ && Array.isArray(window.__RESELL_SNAPSHOT__.items)) return window.__RESELL_SNAPSHOT__;
+  return DEFAULT_SNAPSHOT;
+}
+function loadDirectZones() {
+  try {
+    const raw = localStorage.getItem("direct_zones");
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed)) return parsed;
+    }
+  } catch (e) {}
+  return DEFAULT_DIRECT_ZONES.slice();
+}
+function isFav(tag) { return localStorage.getItem("fav_" + tag) === "1"; }
+function toggleFav(tag) {
+  if (isFav(tag)) localStorage.removeItem("fav_" + tag);
+  else localStorage.setItem("fav_" + tag, "1");
+}
+
+let snapshot = loadSnapshot();
+let directZones = loadDirectZones();
+let filterLoc = "all", filterStatus = "all", filterGrade = "all", filterCat = "all";
+let currentDetail = null;
+
+const won = n => Number(n || 0).toLocaleString("ko-KR") + "원";
+const signedWon = n => (n >= 0 ? "+" : "") + Number(n || 0).toLocaleString("ko-KR") + "원";
+const sTxtOf = s => s === "Ongoing" ? "판매중" : s === "Reserved" ? "예약중" : "거래완료";
+const sClsOf = s => s === "Ongoing" ? "b-on" : s === "Reserved" ? "b-res" : "b-done";
+const gClsOf = g => g === "S" ? "b-s" : g === "A" ? "b-a" : "b-watch";
+
+function fmtDateShort(iso) {
+  if (!iso) return "";
+  const m = String(iso).match(/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/);
+  if (!m) return String(iso).slice(5, 10).replace("-", "/");
+  return `${Number(m[2])}/${Number(m[3])} ${m[4]}:${m[5]}`;
+}
+function fmtDateOnly(iso) {
+  if (!iso) return "";
+  const m = String(iso).match(/^(\d{4})-(\d{2})-(\d{2})/);
+  if (!m) return "";
+  return `${Number(m[2])}/${Number(m[3])}`;
+}
+function daysAgo(iso) {
+  if (!iso) return null;
+  const d = new Date(iso);
+  if (isNaN(d)) return null;
+  const ref = new Date((snapshot.updatedAt || "2026-12-25 22:00").replace(" ", "T") + "+09:00");
+  const diff = Math.floor(((isNaN(ref) ? Date.now() : ref.getTime()) - d.getTime()) / 86400000);
+  return diff < 0 ? 0 : diff;
+}
+function ageLabel(it) {
+  const c = fmtDateOnly(it.createdAt);
+  const b = fmtDateOnly(it.boostedAt);
+  const d = daysAgo(it.createdAt);
+  const parts = [];
+  if (c) parts.push(`등록 ${c}${d !== null ? ` (${d === 0 ? "오늘" : d + "일째"})` : ""}`);
+  if (b && b !== c) parts.push(`끌올 ${b}`);
+  return parts.join(" · ");
+}
+
+function renderCatChips() {
+  const cats = ["all", ...new Set(snapshot.items.map(i => i.category))];
+  const row = document.getElementById("catRow");
+  row.innerHTML = cats.map(c =>
+    `<button class="chip ${filterCat === c ? "active" : ""}" data-cat="${c}" type="button">${c === "all" ? "품목 전체" : c}</button>`
+  ).join("");
+  row.querySelectorAll(".chip").forEach(btn => {
+    btn.addEventListener("click", () => { filterCat = btn.dataset.cat; renderCatChips(); renderBoard(); });
+  });
+}
+
+function tradeBadge(it) {
+  if (matchZone(it, directZones)) return { cls: "b-direct", txt: "직거래 가능", kind: "direct" };
+  if (it.instantBuy === true) return { cls: "b-buyable", txt: "바로구매 가능", kind: "buyable" };
+  if (it.instantBuy === false) return { cls: "b-nobuy", txt: "타지역·직거래만", kind: "nobuy" };
+  return { cls: "b-onlybuy", txt: "바로구매 미확인", kind: "unverified" };
+}
+
+function renderBoard() {
+  document.getElementById("updatedText").textContent = `${snapshot.updatedAt} 스캔 기준`;
+  const items = snapshot.items;
+  const ongoing = items.filter(i => i.status === "Ongoing");
+  const reserved = items.filter(i => i.status === "Reserved");
+  const closed = items.filter(i => i.status === "Closed");
+  const sItems = items.filter(i => i.grade === "S" && i.status === "Ongoing");
+  const ongoingSA = ongoing.filter(i => i.grade === "S" || i.grade === "A");
+  const directSA = ongoingSA.filter(i => matchZone(i, directZones));
+  const buyableSA = ongoingSA.filter(i => !matchZone(i, directZones) && i.instantBuy === true);
+  const otherSA = ongoingSA.length - directSA.length - buyableSA.length;
+  const sumProfit = ongoingSA.reduce((a, b) => a + (b.profit || 0), 0);
+
+  document.getElementById("heroTotalSA").innerHTML = `${ongoingSA.length}<span>건</span>`;
+  document.getElementById("heroBreakdown").textContent = `직거래 ${directSA.length} · 바로구매 ${buyableSA.length}${otherSA > 0 ? ` · 미확인 ${otherSA}` : ""}`;
+  document.getElementById("heroTotalProfit").textContent = signedWon(sumProfit);
+  document.getElementById("stOngoing").textContent = ongoing.length;
+  document.getElementById("stReserved").textContent = reserved.length;
+  document.getElementById("stClosed").textContent = closed.length;
+  document.getElementById("stS").textContent = sItems.length;
+
+  document.querySelectorAll("[data-hero-filter]").forEach(btn => {
+    const f = btn.dataset.heroFilter;
+    const isActive = (f === "S" && filterStatus === "Ongoing" && filterGrade === "S") ||
+      (f !== "S" && filterStatus === f && filterGrade === "all");
+    btn.classList.toggle("active", isActive);
+  });
+
+  const gradeRank = g => g === "S" ? 0 : g === "A" ? 1 : 2;
+  const statusRank = s => s === "Ongoing" ? 0 : s === "Reserved" ? 1 : 2;
+  const isNewSA = it => Boolean(it.isNew) && (it.grade === "S" || it.grade === "A");
+
+  const filtered = items.filter(it => {
+    const tb = tradeBadge(it);
+    if (filterLoc === "direct" && tb.kind !== "direct") return false;
+    if (filterLoc === "buyable" && tb.kind !== "buyable") return false;
+    if (filterLoc === "unverified" && tb.kind !== "unverified") return false;
+    if (filterLoc === "nobuy" && tb.kind !== "nobuy") return false;
+    if (filterLoc === "fav" && !isFav(it.tag)) return false;
+    if (filterStatus !== "all" && it.status !== filterStatus) return false;
+    if (filterGrade === "SA") { if (it.grade !== "S" && it.grade !== "A") return false; }
+    else if (filterGrade !== "all" && it.grade !== filterGrade) return false;
+    if (filterCat !== "all" && it.category !== filterCat) return false;
+    return true;
+  }).sort((a, b) => {
+    const na = isNewSA(a) ? 0 : 1, nb = isNewSA(b) ? 0 : 1;
+    if (na !== nb) return na - nb;
+    const ga = gradeRank(a.grade), gb = gradeRank(b.grade);
+    if (ga !== gb) return ga - gb;
+    const sa = statusRank(a.status), sb = statusRank(b.status);
+    if (sa !== sb) return sa - sb;
+    return (Number(b.roi) || 0) - (Number(a.roi) || 0);
+  });
+
+  const list = document.getElementById("itemList");
+  const empty = document.getElementById("emptyState");
+  if (!filtered.length) {
+    list.innerHTML = ""; empty.classList.remove("hidden"); return;
+  }
+  empty.classList.add("hidden");
+
+  list.innerHTML = filtered.map(it => {
+    const tb = tradeBadge(it);
+    const favOn = isFav(it.tag);
+    const isPro = (it.sellerType || "").includes("전문 업자");
+    return `
+      <article class="item" data-open="${it.tag}">
+        <div class="item-head">
+          <div style="min-width:0">
+            <div class="badges">
+              ${isNewSA(it) ? `<span class="badge b-new">NEW</span>` : ""}
+              <span class="badge ${gClsOf(it.grade)}">${it.gradeLabel || it.grade}</span>
+              <span class="badge ${sClsOf(it.status)}">${sTxtOf(it.status)}</span>
+              <span class="badge ${tb.cls}">${tb.txt}</span>
+              ${isPro ? `<span class="badge b-pro">전문업자</span>` : ""}
+            </div>
+            <h3 class="item-title">${it.tag} · ${it.title}</h3>
+          </div>
+          <button class="fav-btn ${favOn ? "on" : ""}" data-fav="${it.tag}" type="button" aria-label="찜하기">
+            <svg class="glyph" aria-hidden="true"><use href="#glyph-heart"></use></svg>
+          </button>
+        </div>
+        <div class="item-meta">
+          <span>${it.region}</span>
+          <span>조회 ${it.view} · 찜 ${it.fav} · 채팅 ${it.chat}</span>
+          ${ageLabel(it) ? `<span style="width:100%;color:var(--faint)">${ageLabel(it)}</span>` : ""}
+        </div>
+        <div class="item-nums">
+          <div><div class="num-k">매입가</div><div class="num-v">${won(it.price)}</div></div>
+          <div><div class="num-k">예상 순이익</div><div class="num-v ${it.profit >= 0 ? "pos" : ""}">${signedWon(it.profit)}</div></div>
+          <div><div class="num-k">수익률</div><div class="num-v ${it.roi >= 25 ? "pos" : ""}">${Number(it.roi).toFixed(1)}%</div></div>
+        </div>
+        <div class="item-foot">
+          <span>${it.category} · 예상 판매 ${won(it.resale)}</span>
+          <span style="font-weight:600;color:var(--text)">상세 보기 ›</span>
+        </div>
+      </article>
+    `;
+  }).join("");
+
+  list.querySelectorAll("[data-fav]").forEach(btn => {
+    btn.addEventListener("click", e => { e.stopPropagation(); toggleFav(btn.dataset.fav); renderBoard(); });
+  });
+  list.querySelectorAll("[data-open]").forEach(card => {
+    card.addEventListener("click", () => openDetail(card.dataset.open));
+  });
+}
+
+function openDetail(tag) {
+  const it = snapshot.items.find(x => x.tag === tag);
+  if (!it) return;
+  currentDetail = it;
+  const tb = tradeBadge(it);
+  const isPro = (it.sellerType || "").includes("전문 업자");
+  document.getElementById("detailBadges").innerHTML = `
+    <span class="badge ${gClsOf(it.grade)}">${it.gradeLabel || it.grade}</span>
+    <span class="badge ${sClsOf(it.status)}">${sTxtOf(it.status)}</span>
+    <span class="badge ${tb.cls}">${tb.txt}</span>
+    ${isPro ? `<span class="badge b-pro">전문업자</span>` : ""}
+  `;
+  document.getElementById("detailTitle").textContent = `${it.tag} · ${it.title}`;
+  document.getElementById("copyToast").style.display = "none";
+
+  const fee = Math.round((it.resale || 0) * 0.035);
+  const ageDays = daysAgo(it.createdAt);
+  const cFull = fmtDateShort(it.createdAt);
+  const bFull = fmtDateShort(it.boostedAt);
+  const isBoosted = bFull && bFull !== cFull;
+  const photos = Array.isArray(it.photos) ? it.photos : [];
+  const galleryHtml = photos.length
+    ? `<div class="d-gallery-wrap">
+         <div class="d-gallery" id="dGallery">${photos.map((p, idx) => `<img src="${p}" data-pidx="${idx}" alt="${it.tag} 사진 ${idx + 1}" loading="lazy">`).join("")}</div>
+         ${photos.length > 1 ? `<div class="d-gallery-nav">
+           <button class="g-btn" type="button" id="gPrev">‹ 이전</button>
+           <span class="g-count" id="gCount">1 / ${photos.length} · 탭하면 확대</span>
+           <button class="g-btn" type="button" id="gNext">다음 ›</button>
+         </div>` : `<div class="d-gallery-nav"><span class="g-count">사진 탭하면 확대</span></div>`}
+       </div>`
+    : `<div class="d-no-photo">저장된 사진이 아직 없어요 (아래 당근 열기에서 확인)</div>`;
+
+  document.getElementById("detailBody").innerHTML = `
+    ${galleryHtml}
+    <div class="d-section">
+      <div class="d-section-title">수익 분석</div>
+      <div class="d-kv"><span class="k">매입가</span><span class="v">${won(it.price)}</span></div>
+      <div class="d-kv"><span class="k">최소 예상 판매가</span><span class="v">${won(it.resale)}</span></div>
+      <div class="d-kv"><span class="k">예상 수수료·비용</span><span class="v">수수료 ${won(fee)} + 기타 ${won(it.extra || 3000)}</span></div>
+      <div class="d-kv"><span class="k">남는 돈 / 수익률</span><span class="v" style="color:var(--green)">${signedWon(it.profit)} (${Number(it.roi).toFixed(1)}%)</span></div>
+      <div class="d-kv"><span class="k">이 가격 이하로 사야 이득</span><span class="v">S ${won(it.capS)} · A ${won(it.capA)}</span></div>
+      <div class="d-kv"><span class="k">팔리는 기간 / 가격 신뢰도</span><span class="v">${it.period || "미상"} · ${it.reliability || "보통"}${it.priceTier ? ` (${it.priceTier})` : ""}</span></div>
+    </div>
+    <div class="d-section">
+      <div class="d-section-title">등록 · 끌올 · 관심도 · 판매자 · 경쟁 매물</div>
+      <div class="d-kv"><span class="k">최초 등록</span><span class="v">${cFull ? `${cFull}${ageDays !== null ? ` (${ageDays === 0 ? "오늘" : ageDays + "일째"})` : ""}` : "미상"}</span></div>
+      <div class="d-kv"><span class="k">최근 끌올</span><span class="v">${isBoosted ? bFull : "끌올 없음"}</span></div>
+      <div class="d-kv"><span class="k">지역 / 거래 방식</span><span class="v">${it.region} (${tb.txt})</span></div>
+      <div class="d-kv"><span class="k">관심도 (조회 · 찜 · 채팅)</span><span class="v">조회 ${it.view} · 찜 ${it.fav} · 채팅 ${it.chat}</span></div>
+      <div class="d-kv"><span class="k">판매자 (업자 여부)</span><span class="v">${it.sellerType || "확인 필요"}</span></div>
+      <div class="d-kv"><span class="k">비슷한 다른 매물</span><span class="v" style="max-width:60%">${it.compInfo || "확인 필요"}</span></div>
+    </div>
+    <div class="d-section">
+      <div class="d-section-title">가격 계산 이유 · 살 때 확인할 점</div>
+      <div class="d-text" style="white-space:pre-line">${it.checks || it.note || "특이사항 없음"}</div>
+    </div>
+    <div class="d-section" style="padding:10px 14px">
+      <div class="d-section-title" style="margin-bottom:4px">당근 매물 링크 (길게 눌러 복사)</div>
+      <div style="font-size:12px;color:var(--blue);word-break:break-all;user-select:text;-webkit-user-select:text;">${it.url}</div>
+    </div>
+  `;
+  document.querySelectorAll(".static-dlink").forEach(a => {
+    a.style.display = (a.dataset.linkTag === it.tag) ? "inline-flex" : "none";
+  });
+
+  if (photos.length) {
+    const gal = document.getElementById("dGallery");
+    const countEl = document.getElementById("gCount");
+    let gIdx = 0;
+    const step = 198;
+    const updateCount = () => {
+      if (!gal || !countEl || photos.length <= 1) return;
+      gIdx = Math.max(0, Math.min(photos.length - 1, Math.round(gal.scrollLeft / step)));
+      countEl.textContent = `${gIdx + 1} / ${photos.length} · 탭하면 확대`;
+    };
+    gal.addEventListener("touchstart", e => e.stopPropagation(), { passive: true });
+    gal.addEventListener("touchmove", e => e.stopPropagation(), { passive: true });
+    gal.addEventListener("scroll", updateCount, { passive: true });
+    gal.querySelectorAll("img").forEach(img => {
+      img.addEventListener("click", () => openLightbox(photos, Number(img.dataset.pidx) || 0));
+    });
+    const prevBtn = document.getElementById("gPrev");
+    const nextBtn = document.getElementById("gNext");
+    if (prevBtn) prevBtn.addEventListener("click", () => {
+      gIdx = gIdx > 0 ? gIdx - 1 : photos.length - 1;
+      gal.scrollTo({ left: gIdx * step, behavior: "smooth" });
+      if (countEl) countEl.textContent = `${gIdx + 1} / ${photos.length} · 탭하면 확대`;
+    });
+    if (nextBtn) nextBtn.addEventListener("click", () => {
+      gIdx = gIdx < photos.length - 1 ? gIdx + 1 : 0;
+      gal.scrollTo({ left: gIdx * step, behavior: "smooth" });
+      if (countEl) countEl.textContent = `${gIdx + 1} / ${photos.length} · 탭하면 확대`;
+    });
+  }
+
+  document.getElementById("detailSheet").classList.add("open");
+}
+
+let lbPhotos = [], lbIdx = 0;
+function renderLightbox() {
+  if (!lbPhotos.length) return;
+  document.getElementById("lbImg").src = lbPhotos[lbIdx];
+  document.getElementById("lbCount").textContent = `${lbIdx + 1} / ${lbPhotos.length}`;
+}
+function openLightbox(list, idx) {
+  lbPhotos = list; lbIdx = idx || 0;
+  renderLightbox();
+  document.getElementById("lightbox").classList.add("open");
+}
+document.getElementById("lbClose").addEventListener("click", () => document.getElementById("lightbox").classList.remove("open"));
+document.getElementById("lbPrev").addEventListener("click", () => {
+  lbIdx = lbIdx > 0 ? lbIdx - 1 : lbPhotos.length - 1; renderLightbox();
+});
+document.getElementById("lbNext").addEventListener("click", () => {
+  lbIdx = lbIdx < lbPhotos.length - 1 ? lbIdx + 1 : 0; renderLightbox();
+});
+document.getElementById("lbWrap").addEventListener("click", e => {
+  if (e.target.id === "lbWrap") document.getElementById("lightbox").classList.remove("open");
+});
+
+document.getElementById("closeDetailBtn").addEventListener("click", () => document.getElementById("detailSheet").classList.remove("open"));
+document.getElementById("detailCalcBtn").addEventListener("click", () => {
+  if (!currentDetail) return;
+  document.getElementById("cName").value = `${currentDetail.tag} ${currentDetail.title}`;
+  document.getElementById("cBuy").value = currentDetail.price;
+  document.getElementById("cSell").value = currentDetail.resale;
+  document.getElementById("cExtra").value = currentDetail.extra || 5000;
+  updateCalc();
+  document.getElementById("detailSheet").classList.remove("open");
+  switchTab("calc");
+});
+document.getElementById("detailSheet").addEventListener("click", e => { if (e.target.id === "detailSheet") e.target.classList.remove("open"); });
+
+function updateCalc() {
+  const buy = Math.max(0, Number(document.getElementById("cBuy").value) || 0);
+  const sell = Math.max(0, Number(document.getElementById("cSell").value) || 0);
+  const feePct = Math.max(0, Number(document.getElementById("cFee").value) || 0) / 100;
+  const extra = Math.max(0, Number(document.getElementById("cExtra").value) || 0);
+  const fee = Math.round(sell * feePct);
+  const totalCost = fee + extra;
+  const profit = sell - buy - totalCost;
+  const roi = buy > 0 ? (profit / buy) * 100 : 0;
+  const netSell = sell * (1 - feePct) - extra;
+  const capS = Math.floor(Math.min(netSell - 50000, netSell / 1.25));
+  const capA = Math.floor(Math.min(netSell - 30000, netSell / 1.20));
+
+  const gEl = document.getElementById("cGrade");
+  const hEl = document.getElementById("cHint");
+  if (profit >= 50000 && roi >= 25) { gEl.textContent = "S등급"; gEl.className = "badge b-s"; hEl.textContent = "순이익 5만 원↑ & 수익률 25%↑ 충족"; }
+  else if (profit >= 30000 && roi >= 20) { gEl.textContent = "A등급"; gEl.className = "badge b-a"; hEl.textContent = "순이익 3만 원↑ & 수익률 20%↑ 충족"; }
+  else if (profit > 0) { gEl.textContent = "B+ 이하"; gEl.className = "badge b-onlybuy"; hEl.textContent = "기준 미달 — 네고 또는 패스 권장"; }
+  else { gEl.textContent = "손실"; gEl.className = "badge b-done"; hEl.textContent = "매입가를 낮춰야 해요"; }
+
+  document.getElementById("cProfit").textContent = signedWon(profit);
+  document.getElementById("cRoi").textContent = roi.toFixed(1) + "%";
+  document.getElementById("cCost").textContent = won(totalCost);
+  document.getElementById("cCapS").textContent = capS > 0 ? won(capS) : "-";
+  document.getElementById("cCapA").textContent = capA > 0 ? won(capA) : "-";
+}
+
+function switchTab(name) {
+  document.querySelectorAll(".seg-tab").forEach(b => b.classList.toggle("active", b.dataset.tab === name));
+  document.getElementById("tabBoard").classList.toggle("hidden", name !== "board");
+  document.getElementById("tabCalc").classList.toggle("hidden", name !== "calc");
+  sessionStorage.setItem("resell_tab", name);
+}
+document.querySelectorAll(".seg-tab").forEach(b => b.addEventListener("click", () => switchTab(b.dataset.tab)));
+function syncFilterChips() {
+  document.querySelectorAll("[data-loc]").forEach(x => x.classList.toggle("active", x.dataset.loc === filterLoc));
+  document.querySelectorAll("[data-status]").forEach(x => x.classList.toggle("active", x.dataset.status === filterStatus));
+  document.querySelectorAll("[data-grade]").forEach(x => x.classList.toggle("active", x.dataset.grade === filterGrade));
+}
+
+function applyHeroFilter(kind) {
+  switchTab("board");
+  filterLoc = "all";
+  filterCat = "all";
+  if (kind === "SA") {
+    filterStatus = "Ongoing";
+    filterGrade = "SA";
+  } else if (kind === "S") {
+    filterStatus = "Ongoing";
+    filterGrade = "S";
+  } else {
+    filterStatus = kind;
+    filterGrade = "all";
+  }
+  syncFilterChips();
+  renderCatChips();
+  renderBoard();
+  const listEl = document.getElementById("itemList");
+  if (listEl) listEl.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+document.getElementById("heroMainFilter").addEventListener("click", () => applyHeroFilter("SA"));
+document.querySelectorAll("[data-hero-filter]").forEach(b => b.addEventListener("click", () => applyHeroFilter(b.dataset.heroFilter)));
+
+document.querySelectorAll("[data-loc]").forEach(b => b.addEventListener("click", () => {
+  filterLoc = b.dataset.loc; syncFilterChips(); renderBoard();
+}));
+document.querySelectorAll("[data-status]").forEach(b => b.addEventListener("click", () => {
+  filterStatus = b.dataset.status; syncFilterChips(); renderBoard();
+}));
+document.querySelectorAll("[data-grade]").forEach(b => b.addEventListener("click", () => {
+  filterGrade = b.dataset.grade; syncFilterChips(); renderBoard();
+}));
+["cBuy","cSell","cFee","cExtra"].forEach(id => document.getElementById(id).addEventListener("input", updateCalc));
+document.querySelectorAll("[data-delta]").forEach(b => b.addEventListener("click", () => {
+  const el = document.getElementById("cBuy"); el.value = Math.max(0, (Number(el.value) || 0) + Number(b.dataset.delta)); updateCalc();
+}));
+document.querySelectorAll("[data-sell-delta]").forEach(b => b.addEventListener("click", () => {
+  const el = document.getElementById("cSell"); el.value = Math.max(0, (Number(el.value) || 0) + Number(b.dataset.sellDelta)); updateCalc();
+}));
+
+const regionSheet = document.getElementById("regionSheet");
+let draftZones = directZones.slice();
+function renderDistrictGrid() {
+  const grid = document.getElementById("districtGrid");
+  grid.innerHTML = ALL_ZONES.map(d =>
+    `<button type="button" class="dchip ${draftZones.includes(d) ? "active" : ""}" data-d="${d}">${d}</button>`
+  ).join("");
+  grid.querySelectorAll(".dchip").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const d = btn.dataset.d;
+      if (draftZones.includes(d)) draftZones = draftZones.filter(x => x !== d);
+      else draftZones.push(d);
+      renderDistrictGrid();
+    });
+  });
+}
+document.getElementById("openRegionBtn").addEventListener("click", () => { draftZones = directZones.slice(); renderDistrictGrid(); regionSheet.classList.add("open"); });
+document.getElementById("closeRegionBtn").addEventListener("click", () => regionSheet.classList.remove("open"));
+regionSheet.addEventListener("click", e => { if (e.target === regionSheet) regionSheet.classList.remove("open"); });
+document.getElementById("saveRegionBtn").addEventListener("click", () => {
+  directZones = draftZones.slice();
+  localStorage.setItem("direct_zones", JSON.stringify(directZones));
+  regionSheet.classList.remove("open");
+  renderBoard();
+});
+
+renderCatChips(); renderBoard(); updateCalc();
+if (sessionStorage.getItem("resell_tab") === "calc") switchTab("calc");
+</script>
+</body>
+</html>
